@@ -1,31 +1,32 @@
-import fs from "node:fs";
 import { NextResponse } from "next/server";
 import { MOCK_TOKENS } from "@/lib/mock-data";
 import { allowMockData } from "@/lib/data-source";
 import { validateDeploymentSnapshotFromJson } from "@/lib/deployment-guard";
-import { getServerDeploymentJsonPath } from "@/lib/server-deployment-path";
+import {
+  deploymentValidationContext,
+  getServerDeploymentResolutionSummary,
+  loadDeploymentJsonObject,
+} from "@/lib/server-deployment-load";
 
 export async function GET() {
   const categories = ["stablecoin", "bluechip", "fiat_token_future", "ecosystem", "experimental", "blocked"] as const;
 
-  const deploymentPath = getServerDeploymentJsonPath();
+  const deploymentSummary = getServerDeploymentResolutionSummary();
   let deployed: Record<string, { address?: string; decimals?: number; symbol?: string }> = {};
   let chainIdFromDeploy = "";
   let deployError: string | null = null;
   try {
-    if (fs.existsSync(deploymentPath)) {
-      const raw = JSON.parse(fs.readFileSync(deploymentPath, "utf8")) as Record<string, unknown>;
-      deployError = validateDeploymentSnapshotFromJson(raw, deploymentPath);
-      if (!deployError) {
-        const t = raw.tokens as Record<string, { address?: string; decimals?: number; symbol?: string }> | undefined;
-        deployed = t ?? {};
-        if (raw.chainId != null) chainIdFromDeploy = String(raw.chainId);
-      }
-    } else {
-      deployError = "archivo no encontrado";
+    const { raw, source } = await loadDeploymentJsonObject();
+    const ctx = deploymentValidationContext(source);
+    deployError = validateDeploymentSnapshotFromJson(raw, ctx);
+    if (!deployError) {
+      const rec = raw as Record<string, unknown>;
+      const t = rec.tokens as Record<string, { address?: string; decimals?: number; symbol?: string }> | undefined;
+      deployed = t ?? {};
+      if (rec.chainId != null) chainIdFromDeploy = String(rec.chainId);
     }
-  } catch {
-    deployError = "JSON ilegible";
+  } catch (e) {
+    deployError = e instanceof Error ? e.message : "JSON ilegible";
   }
 
   if (allowMockData()) {
@@ -43,7 +44,7 @@ export async function GET() {
     return NextResponse.json({
       source: "mock",
       chainId: chainIdFromDeploy || "31337",
-      deploymentPath,
+      deploymentPath: deploymentSummary,
       deployWarning: deployError,
       categories,
       tokens,
@@ -56,8 +57,8 @@ export async function GET() {
         source: "onchain",
         error: "deployment_unavailable",
         message: deployError,
-        deploymentPath,
-        hint: "Corré deploy + make sync-web-deployments o ajustá RESERVEX_DEPLOYMENT_PROFILE.",
+        deploymentPath: deploymentSummary,
+        hint: "En Vercel: RESERVEX_DEPLOYMENT_URL o RESERVEX_DEPLOYMENT_JSON. En local: deploy + sync o RESERVEX_DEPLOYMENT_PROFILE.",
       },
       { status: 503 },
     );
@@ -74,9 +75,9 @@ export async function GET() {
   return NextResponse.json({
     source: "onchain",
     chainId: chainIdFromDeploy || undefined,
-    deploymentPath,
+    deploymentPath: deploymentSummary,
     categories,
     tokens,
-    dataScope: "Token addresses read from deployments/*.json (not a generic token list).",
+    dataScope: "Token addresses read from deployment (archivo, URL o env).",
   });
 }

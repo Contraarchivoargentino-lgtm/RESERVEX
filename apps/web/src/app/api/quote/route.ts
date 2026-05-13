@@ -42,14 +42,14 @@ export async function GET(req: Request) {
 
   let dep: ReserveXDeploymentSnapshot;
   try {
-    dep = readServerDeploymentSnapshot();
+    dep = await readServerDeploymentSnapshot();
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     return NextResponse.json(
       {
         error: "deployment_unavailable",
         message,
-        hint: "Definí RESERVEX_DEPLOYMENT_PROFILE=localhost|cdk, RESERVEX_DEPLOYMENT_PATH, o corré deploy + make sync-web-deployments.",
+        hint: "Definí RESERVEX_DEPLOYMENT_URL / RESERVEX_DEPLOYMENT_JSON, RESERVEX_DEPLOYMENT_PROFILE=localhost|cdk, RESERVEX_DEPLOYMENT_PATH, o deploy + sync.",
       },
       { status: 503 },
     );

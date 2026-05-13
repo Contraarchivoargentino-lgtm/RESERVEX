@@ -2,6 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import type { IndexedPoolLike } from "@/lib/routing-from-indexed";
 
+/**
+ * Snapshot del indexer: primero Postgres (`DATABASE_URL`), típicamente **pooled** (Neon / Supabase / Vercel Postgres).
+ * Fallback: `apps/indexer/data/indexed-state.json` en monorepo local (sin Docker obligatorio si no usás esa ruta).
+ */
+
 export type IndexedState = {
   indexedAt: string;
   chainId: number;

@@ -1,12 +1,15 @@
-import fs from "node:fs";
 import { isAddress } from "viem";
 import { getRuntimeEnvironment, runtimeDisclosureEs, runtimeLabelEs } from "@/config/app-environment";
 import { collectEnvironmentPolicyViolations } from "@/lib/runtime/deployment-guard";
 import { getExpectedServerRpcUrl, getExpectedServerChainId, sanitizeRpcUrlForDisplay } from "@/config/chains";
 import { allowMockData, isOnchainDataMode } from "@/lib/data-source";
-import { getServerDeploymentJsonPath } from "@/lib/server-deployment-path";
 import { validateDeploymentSnapshotFromJson } from "@/lib/deployment-guard";
 import { getServerPublicClient, serverContractAddresses } from "@/lib/server-chain";
+import {
+  deploymentValidationContext,
+  getServerDeploymentResolutionSummary,
+  loadDeploymentJsonObject,
+} from "@/lib/server-deployment-load";
 
 export type RealityReport = {
   ok: boolean;
@@ -44,28 +47,26 @@ export async function buildRealityReport(): Promise<RealityReport> {
 
   errors.push(...collectEnvironmentPolicyViolations(env));
 
-  const depPath = getServerDeploymentJsonPath();
+  const depSummary = getServerDeploymentResolutionSummary();
   let deploymentChainId: number | undefined;
   let deploymentNetwork: string | undefined;
   let contractKeys = 0;
   let poolKeys = 0;
   let tokenKeys = 0;
 
-  if (fs.existsSync(depPath)) {
-    try {
-      const raw = JSON.parse(fs.readFileSync(depPath, "utf8")) as Record<string, unknown>;
-      const inv = validateDeploymentSnapshotFromJson(raw, depPath);
-      if (inv) errors.push(inv);
-      deploymentChainId = raw.chainId != null ? Number(raw.chainId) : undefined;
-      deploymentNetwork = typeof raw.network === "string" ? raw.network : undefined;
-      contractKeys = typeof raw.contracts === "object" && raw.contracts ? Object.keys(raw.contracts as object).length : 0;
-      poolKeys = typeof raw.pools === "object" && raw.pools ? Object.keys(raw.pools as object).length : 0;
-      tokenKeys = typeof raw.tokens === "object" && raw.tokens ? Object.keys(raw.tokens as object).length : 0;
-    } catch (e) {
-      errors.push(`deployment_read_error: ${e instanceof Error ? e.message : "unknown"}`);
-    }
-  } else {
-    errors.push(`deployment_missing: ${depPath}`);
+  try {
+    const { raw, source } = await loadDeploymentJsonObject();
+    const ctx = deploymentValidationContext(source);
+    const inv = validateDeploymentSnapshotFromJson(raw, ctx);
+    if (inv) errors.push(inv);
+    const rec = raw as Record<string, unknown>;
+    deploymentChainId = rec.chainId != null ? Number(rec.chainId) : undefined;
+    deploymentNetwork = typeof rec.network === "string" ? rec.network : undefined;
+    contractKeys = typeof rec.contracts === "object" && rec.contracts ? Object.keys(rec.contracts as object).length : 0;
+    poolKeys = typeof rec.pools === "object" && rec.pools ? Object.keys(rec.pools as object).length : 0;
+    tokenKeys = typeof rec.tokens === "object" && rec.tokens ? Object.keys(rec.tokens as object).length : 0;
+  } catch (e) {
+    errors.push(`deployment_read_error: ${e instanceof Error ? e.message : "unknown"}`);
   }
 
   const client = getServerPublicClient();
@@ -115,8 +116,8 @@ export async function buildRealityReport(): Promise<RealityReport> {
     warnings,
     errors,
     data: {
-      deploymentPath: depPath,
-      deploymentBasename: depPath.split("/").pop() ?? depPath,
+      deploymentPath: depSummary,
+      deploymentBasename: depSummary.split("/").pop() ?? depSummary,
       rpcUrlSanitized: sanitizeRpcUrlForDisplay(getExpectedServerRpcUrl()),
       chainIdExpectedFromEnv: getExpectedServerChainId(),
       mockAllowed: allowMockData(),

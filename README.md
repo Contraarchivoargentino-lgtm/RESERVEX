@@ -4,6 +4,10 @@ ReserveX es un MVP **no custodial** (wallet-to-contract) orientado a **stablecoi
 
 **Checklist maestro (producto, ops, economía, seguridad, criterios “vivo / testnet / LPs”):** [docs/RESERVEX_MASTER_CHECKLIST.md](docs/RESERVEX_MASTER_CHECKLIST.md).
 
+**Arquitectura sin Docker obligatorio (Vercel + Postgres + Upstash + Render):** [docs/RUN_WITHOUT_DOCKER.md](docs/RUN_WITHOUT_DOCKER.md).
+
+**Checklist y variables para deploy Vercel:** [docs/VERCEL_PRODUCTION_CHECKLIST.md](docs/VERCEL_PRODUCTION_CHECKLIST.md).
+
 **Subir el proyecto a GitHub:** [docs/GITHUB_SETUP.md](docs/GITHUB_SETUP.md).
 
 ### Demo end-to-end (contratos + generated + servicios)

@@ -1,9 +1,13 @@
-import fs from "node:fs";
 import { NextResponse } from "next/server";
 import { getRuntimeEnvironment } from "@/config/app-environment";
 import { getServerDeploymentJsonPath } from "@/lib/server-deployment-path";
 import { validateDeploymentSnapshotFromJson } from "@/lib/deployment-guard";
 import { rateLimitForRequest } from "@/lib/rate-limit";
+import {
+  deploymentValidationContext,
+  getServerDeploymentResolutionSummary,
+  loadDeploymentJsonObject,
+} from "@/lib/server-deployment-load";
 
 export async function GET(req: Request) {
   if (!(await rateLimitForRequest(req, "pools-status", 120))) {
@@ -11,19 +15,16 @@ export async function GET(req: Request) {
   }
   const timestamp = new Date().toISOString();
   const environment = getRuntimeEnvironment();
-  const path = getServerDeploymentJsonPath();
+  const summary = getServerDeploymentResolutionSummary();
   const errors: string[] = [];
-  if (!fs.existsSync(path)) {
-    return NextResponse.json(
-      { ok: false, environment, source: "deployment_json", timestamp, warnings: [], errors: ["deployment_missing"], data: { path } },
-      { status: 404 },
-    );
-  }
+
   try {
-    const raw = JSON.parse(fs.readFileSync(path, "utf8")) as Record<string, unknown>;
-    const inv = validateDeploymentSnapshotFromJson(raw, path);
+    const { raw, source } = await loadDeploymentJsonObject();
+    const ctx = deploymentValidationContext(source);
+    const inv = validateDeploymentSnapshotFromJson(raw, ctx);
     if (inv) errors.push(inv);
-    const pools = typeof raw.pools === "object" && raw.pools ? (raw.pools as Record<string, unknown>) : {};
+    const rec = raw as Record<string, unknown>;
+    const pools = typeof rec.pools === "object" && rec.pools ? (rec.pools as Record<string, unknown>) : {};
     const poolIds = Object.keys(pools);
     const ok = errors.length === 0 && poolIds.length > 0;
     if (poolIds.length === 0) errors.push("no_pools_in_deployment");
@@ -35,11 +36,12 @@ export async function GET(req: Request) {
         timestamp,
         warnings: [],
         errors,
-        data: { path, poolCount: poolIds.length, poolIds },
+        data: { path: summary, diskPath: source.kind === "file" ? source.label : getServerDeploymentJsonPath(), poolCount: poolIds.length, poolIds },
       },
       { status: ok ? 200 : 422 },
     );
   } catch (e) {
+    errors.push(e instanceof Error ? e.message : "read_failed");
     return NextResponse.json(
       {
         ok: false,
@@ -47,10 +49,10 @@ export async function GET(req: Request) {
         source: "deployment_json",
         timestamp,
         warnings: [],
-        errors: [e instanceof Error ? e.message : "read_failed"],
-        data: { path },
+        errors,
+        data: { path: summary, diskPath: getServerDeploymentJsonPath() },
       },
-      { status: 500 },
+      { status: 404 },
     );
   }
 }

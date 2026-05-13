@@ -1,25 +1,14 @@
-import fs from "node:fs";
 import type { ReserveXDeploymentSnapshot } from "@/lib/active-deployment";
 import { assertDeploymentSnapshotFromJson } from "@/lib/deployment-guard";
-import { getServerDeploymentJsonPath } from "@/lib/server-deployment-path";
+import { deploymentValidationContext, loadDeploymentJsonObject } from "@/lib/server-deployment-load";
 
 /**
- * Lee `deployments/*.json` según RESERVEX_DEPLOYMENT_PATH / PROFILE.
- * No hay fallback silencioso: sin archivo o JSON inválido → lanza Error accionable.
+ * Lee deployment (JSON env, URL HTTPS o archivo bajo `deployments/`).
+ * En Vercel: preferí `RESERVEX_DEPLOYMENT_URL` apuntando a un JSON público o privado con token en URL solo si es seguro.
  */
-export function readServerDeploymentSnapshot(): ReserveXDeploymentSnapshot {
-  const p = getServerDeploymentJsonPath();
-  if (!fs.existsSync(p)) {
-    throw new Error(
-      `No hay deployment en ${p}. Corré \`make contracts-deploy-local\` o \`make contracts-deploy && make sync-web-deployments\`, o definí RESERVEX_DEPLOYMENT_PATH / RESERVEX_DEPLOYMENT_PROFILE.`,
-    );
-  }
-  let raw: unknown;
-  try {
-    raw = JSON.parse(fs.readFileSync(p, "utf8"));
-  } catch {
-    throw new Error(`Deployment JSON ilegible en ${p}. Verificá el archivo o regenerá con sync-web-deployments.`);
-  }
-  assertDeploymentSnapshotFromJson(raw, p);
+export async function readServerDeploymentSnapshot(): Promise<ReserveXDeploymentSnapshot> {
+  const { raw, source } = await loadDeploymentJsonObject();
+  const ctx = deploymentValidationContext(source);
+  assertDeploymentSnapshotFromJson(raw, ctx);
   return raw as ReserveXDeploymentSnapshot;
 }

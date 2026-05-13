@@ -1,9 +1,8 @@
 import { getRuntimeEnvironment } from "@/config/app-environment";
 import { collectEnvironmentPolicyViolations } from "@/lib/runtime/deployment-guard";
 import { allowMockData } from "@/lib/data-source";
-import fs from "node:fs";
-import { getServerDeploymentJsonPath } from "@/lib/server-deployment-path";
 import { validateDeploymentSnapshotFromJson } from "@/lib/deployment-guard";
+import { deploymentValidationContext, loadDeploymentJsonObject } from "@/lib/server-deployment-load";
 
 export function assertRuntimeConfig(): void {
   const errs = collectEnvironmentPolicyViolations();
@@ -35,14 +34,11 @@ export function assertDeploymentMatchesChain(clientChainId: number | undefined, 
   }
 }
 
-/** Lectura y validación básica de JSON de deployment (servidor). */
-export function readValidatedDeploymentJson(): Record<string, unknown> {
-  const p = getServerDeploymentJsonPath();
-  if (!fs.existsSync(p)) {
-    throw new Error(`No existe deployment en ${p}`);
-  }
-  const raw = JSON.parse(fs.readFileSync(p, "utf8")) as Record<string, unknown>;
-  const inv = validateDeploymentSnapshotFromJson(raw, p);
+/** Lectura y validación básica de JSON de deployment (servidor; soporta URL/env en Vercel). */
+export async function readValidatedDeploymentJson(): Promise<Record<string, unknown>> {
+  const { raw, source } = await loadDeploymentJsonObject();
+  const ctx = deploymentValidationContext(source);
+  const inv = validateDeploymentSnapshotFromJson(raw, ctx);
   if (inv) throw new Error(inv);
-  return raw;
+  return raw as Record<string, unknown>;
 }

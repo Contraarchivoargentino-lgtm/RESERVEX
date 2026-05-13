@@ -1,6 +1,7 @@
 import { type AppEnvironment, getRuntimeEnvironment } from "@/config/app-environment";
 import { deploymentJsonIsLocalhostArtifact, getServerDeploymentJsonPath } from "@/config/deployments";
 import { getExpectedServerRpcUrl } from "@/config/chains";
+import { usesRemoteDeploymentEnv } from "@/lib/server-deployment-load";
 
 export function rpcUrlLooksLocalhost(url: string | undefined): boolean {
   if (!url?.trim()) return true;
@@ -20,9 +21,9 @@ export function collectEnvironmentPolicyViolations(env: AppEnvironment = getRunt
   const rpc = getExpectedServerRpcUrl();
 
   if (env === "testnet" || env === "production") {
-    if (deploymentJsonIsLocalhostArtifact(dep)) {
+    if (!usesRemoteDeploymentEnv() && deploymentJsonIsLocalhostArtifact(dep)) {
       out.push(
-        `${env.toUpperCase()}: está prohibido usar deployments/localhost.json (ruta actual: ${dep}). Definí otro JSON o RESERVEX_DEPLOYMENT_PATH.`,
+        `${env.toUpperCase()}: está prohibido usar deployments/localhost.json (ruta actual: ${dep}). Usá RESERVEX_DEPLOYMENT_URL / RESERVEX_DEPLOYMENT_JSON, u otro RESERVEX_DEPLOYMENT_PATH.`,
       );
     }
     if (rpcUrlLooksLocalhost(rpc)) {

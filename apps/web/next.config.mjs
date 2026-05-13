@@ -10,7 +10,10 @@ function tmpDistDir() {
 
 const distDir = process.env.RESERVEX_NEXT_DIST_TMP === "1" ? tmpDistDir() : ".next";
 
-const skipProdEnv = process.env.SKIP_PRODUCTION_ENV_CHECK === "1";
+const skipProdEnv =
+  process.env.SKIP_PRODUCTION_ENV_CHECK === "1" ||
+  /** `next lint` carga este config; no exigir WC/router/sesión si NODE_ENV=production viene del shell. */
+  process.env.npm_lifecycle_event === "lint";
 
 if (process.env.NODE_ENV === "production" && !skipProdEnv) {
   const wc = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID?.trim();

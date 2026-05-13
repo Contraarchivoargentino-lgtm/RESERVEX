@@ -12,7 +12,7 @@
 ---
 
 1. **Levantar devnet**: [CDK_DEPLOYMENT.md](CDK_DEPLOYMENT.md) — `make chain-up`, RPC, Blockscout. Para **gas nativo RXG** (`gas_token_enabled` + cdk-erigon): `make chain-up-native-gas`, luego `make print-l2-rpc` → [RXG_NATIVE_GAS.md](RXG_NATIVE_GAS.md).
-2. **Postgres** (indexer/API): `docker compose -f infra/docker-compose.yml up -d`.
+2. **Postgres** (indexer/API): opcional `docker compose -f infra/docker-compose.yml up -d` **o** `DATABASE_URL` remoto (Neon/Supabase pooled); ver [RUN_WITHOUT_DOCKER.md](RUN_WITHOUT_DOCKER.md).
 3. **Contratos**: `make contracts-deploy` con `RESERVEX_CDK_L2_RPC_URL`, `RESERVEX_CDK_CHAIN_ID`, `DEPLOYER_PRIVATE_KEY`.
 4. **Indexer**: `INDEXER_RPC_URL=$RESERVEX_CDK_L2_RPC_URL`, `RESERVEX_DEPLOYMENT_PATH=deployments/reservexCdk.json` → `make indexer-start`.
 5. **API**: `make api-start` (`API_PORT=4000`).
