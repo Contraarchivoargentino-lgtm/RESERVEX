@@ -1,0 +1,19 @@
+[profile.default]
+src = "contracts"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.24"
+via_ir = true
+optimizer = true
+optimizer_runs = 200
+
+# Instalar dependencias Foundry:
+#   cd contracts && forge install OpenZeppelin/openzeppelin-contracts@v5.0.2 --no-commit
+# Remappings generados en remappings.txt si usás forge
+
+remappings = [
+  "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/"
+]
+
+[profile.default.fuzz]
+runs = 64

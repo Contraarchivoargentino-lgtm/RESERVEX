@@ -1,0 +1,20 @@
+# Gas nativo RXG — token ERC20 ya desplegado en L1
+#
+# Igual que .github/tests/other/gas-token/pre-deployed.yml upstream:
+# reemplazá gas_token_address por la dirección real del token en tu L1.
+# Útil si emisite RXG fuera del pack o en L1 externa (deploy_l1: false).
+#
+# Luego: RESERVEX_CDK_PARAMS_FILE=chain/cdk/params-native-gas-predeployed.yml make chain-up
+
+deployment_stages:
+  deploy_op_succinct: false
+  deploy_l1: false
+
+args:
+  gas_token_enabled: true
+  gas_token_address: "0xCHANGEME"
+
+  agglayer_contracts_image: europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/agglayer-contracts:v11.0.0
+  zkevm_prover_image: hermeznetwork/zkevm-prover:v8.0.0-RC16-fork.12
+  consensus_contract_type: cdk-validium
+  sequencer_type: cdk-erigon

@@ -1,0 +1,18 @@
+# Postgres solo para desarrollo local (indexer / API keys / snapshots).
+# En producción en Vercel no usás este archivo: usá Postgres alojado (Neon, Vercel Postgres, etc.)
+# y definí DATABASE_URL en el proyecto. Ver docs/VERCEL_DEPLOY.md.
+name: reservex-infra
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: reservex
+      POSTGRES_PASSWORD: reservex
+      POSTGRES_DB: reservex
+    ports:
+      - "5432:5432"
+    volumes:
+      - reservex_pg:/var/lib/postgresql/data
+
+volumes:
+  reservex_pg: {}

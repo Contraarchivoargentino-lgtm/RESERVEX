@@ -1,0 +1,51 @@
+name: Security
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  contracts-security:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: contracts/package-lock.json
+      - run: npm ci --legacy-peer-deps
+      - run: npx hardhat compile
+      - run: npx hardhat test
+      - run: npm run security:solhint
+      - run: npm run security:slither
+        continue-on-error: true
+
+  typechecks:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: web
+            dir: apps/web
+          - name: api
+            dir: apps/api
+          - name: indexer
+            dir: apps/indexer
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: ${{ matrix.dir }}/package-lock.json
+      - run: npm ci --legacy-peer-deps
+      - run: npx tsc --noEmit -p tsconfig.json

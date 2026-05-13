@@ -1,0 +1,29 @@
+# ReserveX Chain — gas nativo propio (RXG) vía CDK Erigon + validium
+#
+# Alineado al test oficial del pack:
+#   .github/tests/other/gas-token/auto.yml
+# Con `gas_token_enabled: true` el pack despliega un ERC20 en L1 y configura el rollup
+# para usarlo como gas token en L2 (el saldo “nativo” que pagás en fee es ese activo).
+#
+# Stack: cdk-erigon + cdk-validium (no op-reth). Las imágenes deben mantenerse razonablemente
+# en sync con el mismo archivo upstream o con la rama/tag que fijes en RESERVEX_CDK_KURTOSIS_PKG.
+#
+# Uso:
+#   make chain-up-native-gas
+#   bash chain/cdk/scripts/print-l2-rpc.sh
+#   bash chain/cdk/scripts/print-gas-token-l1.sh
+#
+# Si tu CPU es ARM y Docker emula amd64, puede ser lento o fallar por imágenes; usá máquina x86_64
+# o los mismos perfiles que uses en CI Polygon.
+
+deployment_stages:
+  deploy_op_succinct: false
+
+args:
+  gas_token_enabled: true
+
+  # Pins tomados del gas-token/auto.yml upstream (actualizá desde ese archivo si el deploy falla).
+  agglayer_contracts_image: europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/agglayer-contracts:v11.0.0
+  zkevm_prover_image: hermeznetwork/zkevm-prover:v8.0.0-RC16-fork.12
+  consensus_contract_type: cdk-validium
+  sequencer_type: cdk-erigon

@@ -1,0 +1,394 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Variables base — institucional cyan / turquesa ─── */
+:root {
+  --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI";
+  --font-display: Georgia, "Times New Roman";
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas;
+  --background: #050816;
+  --foreground: #e6f4f7;
+  --rx-canvas: #050a10;
+  --rx-surface: rgba(8, 18, 28, 0.78);
+  --rx-surface-elevated: rgba(12, 28, 42, 0.92);
+  --rx-accent: #22d3ee;
+  --rx-accent-dim: rgba(34, 211, 238, 0.12);
+  --rx-ink: #f0f9fc;
+  --rx-muted: #89a8b3;
+  --rx-line: rgba(94, 234, 212, 0.12);
+  --rx-navy: #0a1628;
+  --rx-glow: rgba(34, 211, 238, 0.22);
+  --rx-violet-glow: rgba(139, 92, 246, 0.08);
+  --rx-serif: var(--font-display), ui-serif, Georgia, serif;
+  --rx-sans: var(--font-ui), system-ui, sans-serif;
+  --rx-mono: var(--font-mono), ui-monospace, monospace;
+  --rx-shimmer-base: rgba(148, 163, 184, 0.08);
+  --rx-shimmer-highlight: rgba(226, 232, 240, 0.14);
+}
+
+/* Soberano — mismo acento cyan (default institucional) */
+html[data-theme="sovereign"] {
+  --background: #050a10;
+  --foreground: #e6f4f7;
+  --rx-canvas: #050a10;
+  --rx-surface: rgba(8, 20, 32, 0.82);
+  --rx-surface-elevated: rgba(10, 32, 48, 0.94);
+  --rx-accent: #22d3ee;
+  --rx-accent-dim: rgba(34, 211, 238, 0.14);
+  --rx-ink: #f0fbff;
+  --rx-muted: #7a9ca8;
+  --rx-line: rgba(34, 211, 238, 0.14);
+  --rx-glow: rgba(34, 211, 238, 0.2);
+}
+
+/* Ledger — verde terminal */
+html[data-theme="ledger"] {
+  --background: #04120c;
+  --foreground: #dcf5e8;
+  --rx-canvas: #04120c;
+  --rx-surface: rgba(6, 28, 18, 0.82);
+  --rx-surface-elevated: rgba(8, 38, 24, 0.92);
+  --rx-accent: #34d399;
+  --rx-accent-dim: rgba(52, 211, 153, 0.12);
+  --rx-ink: #ecfdf5;
+  --rx-muted: #86b8a0;
+  --rx-line: rgba(52, 211, 153, 0.1);
+  --rx-glow: rgba(52, 211, 153, 0.18);
+}
+
+/* Aurora — azul hielo */
+html[data-theme="aurora"] {
+  --background: #060a12;
+  --foreground: #e0f0ff;
+  --rx-canvas: #060a12;
+  --rx-surface: rgba(10, 20, 40, 0.75);
+  --rx-surface-elevated: rgba(14, 28, 52, 0.9);
+  --rx-accent: #38bdf8;
+  --rx-accent-dim: rgba(56, 189, 248, 0.14);
+  --rx-ink: #f0f7ff;
+  --rx-muted: #8aa4c0;
+  --rx-line: rgba(56, 189, 248, 0.1);
+  --rx-glow: rgba(56, 189, 248, 0.2);
+}
+
+html[data-density="compact"] {
+  --rx-pad-section: 1rem;
+  --rx-pad-card: 0.75rem;
+}
+
+html[data-density="comfortable"] {
+  --rx-pad-section: 1.5rem;
+  --rx-pad-card: 1.25rem;
+}
+
+/* Fondo institucional + grid terminal (sin blur; GPU-friendly) */
+body {
+  color: var(--foreground);
+  background: radial-gradient(ellipse 1400px 700px at 15% -15%, var(--rx-accent-dim), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(45, 212, 191, 0.07), transparent 50%),
+    radial-gradient(800px 420px at 50% 110%, rgba(34, 211, 238, 0.06), transparent 45%),
+    radial-gradient(ellipse 60% 50% at 80% 100%, var(--rx-violet-glow), transparent 70%), var(--rx-canvas);
+  min-height: 100dvh;
+  font-family: var(--rx-sans);
+  isolation: isolate;
+  text-rendering: optimizeLegibility;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: min(56px, 4vw) min(56px, 4vw);
+  mask-image: radial-gradient(ellipse 85% 70% at 50% 0%, black 10%, transparent 75%);
+}
+
+/* Ruido muy sutil (sin asset externo) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.rx-app-stack {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes rx-fade-page {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer components {
+  .rx-page {
+    animation: rx-fade-page 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rx-page {
+      animation: none;
+    }
+  }
+
+  .glass-card {
+    background: linear-gradient(155deg, var(--rx-surface), rgba(255, 255, 255, 0.02));
+    border: 1px solid var(--rx-line);
+    backdrop-filter: blur(6px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glass-card {
+      backdrop-filter: none;
+    }
+  }
+
+  .rx-heading-serif {
+    font-family: var(--rx-serif);
+    letter-spacing: -0.02em;
+  }
+
+  .rx-figure {
+    font-family: var(--rx-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rx-brass-rule {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--rx-accent), transparent);
+    opacity: 0.45;
+  }
+
+  /* Superficie / card premium (sin blur obligatorio en la card completa) */
+  .rx-surface {
+    background: linear-gradient(165deg, var(--rx-surface), rgba(255, 255, 255, 0.02));
+    border: 1px solid var(--rx-line);
+    border-radius: 0.75rem;
+  }
+
+  .rx-card {
+    background: linear-gradient(165deg, var(--rx-surface), rgba(255, 255, 255, 0.02));
+    border: 1px solid var(--rx-line);
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 24px -8px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(94, 234, 212, 0.06);
+  }
+
+  .rx-border {
+    border: 1px solid var(--rx-line);
+  }
+
+  .rx-card-hover {
+    transition-property: transform, box-shadow, border-color;
+    transition-duration: 200ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rx-card-hover:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 40px -16px var(--rx-glow);
+      border-color: rgba(34, 211, 238, 0.22);
+    }
+  }
+
+  .rx-glow {
+    box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.12), 0 8px 32px -8px var(--rx-glow);
+  }
+
+  .rx-grid-bg {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .rx-skeleton {
+    border-radius: 0.75rem;
+    background: linear-gradient(
+      110deg,
+      var(--rx-shimmer-base) 0%,
+      var(--rx-shimmer-base) 42%,
+      var(--rx-shimmer-highlight) 50%,
+      var(--rx-shimmer-base) 58%,
+      var(--rx-shimmer-base) 100%
+    );
+    background-size: 200% 100%;
+  }
+
+  .rx-live-pulse {
+    animation: rx-live-pulse 2.4s ease-in-out infinite;
+  }
+
+  .rx-terminal-scan {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .rx-terminal-scan::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--rx-accent), transparent);
+    opacity: 0.35;
+    animation: rx-scan 5s linear infinite;
+    pointer-events: none;
+  }
+
+  .rx-gradient-text {
+    background: linear-gradient(120deg, var(--rx-ink) 0%, var(--rx-accent) 45%, #a5f3fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .rx-focus-ring:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--rx-canvas), 0 0 0 4px var(--rx-accent);
+  }
+}
+
+@keyframes rx-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes rx-live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes rx-scan {
+  0% {
+    top: 0;
+  }
+  100% {
+    top: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rx-skeleton {
+    background: var(--rx-shimmer-base);
+    background-size: auto;
+    animation: none !important;
+  }
+
+  .rx-live-pulse {
+    animation: none !important;
+  }
+
+  .rx-terminal-scan::after {
+    animation: none !important;
+    top: 50%;
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rx-skeleton-animate {
+    animation: rx-shimmer 1.35s ease-in-out infinite;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Capa fija global: sin animación infinita en los haces (evita repaints constantes / GPU pegada). */
+.rx-global-bg-isolate {
+  contain: strict;
+  transform: translateZ(0);
+}
+
+.rx-global-beams.rx-landing-beams {
+  animation: none !important;
+  opacity: 0.55;
+  will-change: auto;
+}
+
+/* Home Web3 — aurora y haces (respeta prefers-reduced-motion en animaciones) */
+.rx-landing-aurora {
+  background:
+    radial-gradient(900px 520px at 12% 8%, rgba(34, 211, 238, 0.28), transparent 55%),
+    radial-gradient(700px 420px at 88% 4%, rgba(167, 139, 250, 0.22), transparent 52%),
+    radial-gradient(640px 380px at 50% 95%, rgba(45, 212, 191, 0.12), transparent 55%),
+    radial-gradient(520px 320px at 70% 40%, rgba(56, 189, 248, 0.08), transparent 60%);
+  opacity: 0.95;
+}
+
+.rx-landing-beams {
+  background-image:
+    linear-gradient(105deg, transparent 0%, rgba(34, 211, 238, 0.09) 22%, transparent 38%),
+    linear-gradient(-15deg, transparent 40%, rgba(167, 139, 250, 0.07) 55%, transparent 72%);
+  opacity: 0.9;
+  animation: rx-landing-beam-shift 14s ease-in-out infinite alternate;
+}
+
+.rx-landing-hero-card {
+  box-shadow:
+    0 0 0 1px rgba(34, 211, 238, 0.12),
+    0 24px 80px -24px rgba(0, 0, 0, 0.65),
+    0 0 80px -20px rgba(34, 211, 238, 0.15);
+}
+
+@keyframes rx-landing-beam-shift {
+  0% {
+    transform: translate3d(-2%, 0, 0) scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(2%, 0, 0) scale(1.02);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rx-landing-beams {
+    animation: none;
+  }
+}
+
+/* Pestañas de navegación (shells): estado activo más visible en toda la app */
+.rx-tab-active {
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.14), rgba(167, 139, 250, 0.08));
+  color: var(--rx-ink);
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.12), 0 8px 28px -12px var(--rx-glow);
+}
+
+.rx-tab-idle {
+  border: 1px solid transparent;
+  color: var(--rx-muted);
+}
+
+.rx-tab-idle:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--rx-ink);
+}

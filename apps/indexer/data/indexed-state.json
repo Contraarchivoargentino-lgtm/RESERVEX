@@ -1,0 +1,137 @@
+{
+  "indexedAt": "2026-05-12T22:11:36.337Z",
+  "chainId": 31337,
+  "latestBlock": "46",
+  "confirmedSafeBlock": "34",
+  "indexerConfig": {
+    "confirmations": 12,
+    "reorgBuffer": 64,
+    "fromBlock": "0",
+    "toBlock": "34"
+  },
+  "poolRegistry": {
+    "0xd8058efe0198ae9dd7d563e1b4938dcbc86a1f81": {
+      "id": "mUSDC-mUSDT",
+      "address": "0xd8058efe0198ae9dD7D563e1b4938Dcbc86A1F81",
+      "token0Address": "0x0165878A594ca255338adfa4d48449f69242Eb8F",
+      "token1Address": "0x8A791620dd6260079BF849Dc5567aDC3F2FdC318",
+      "token0": "mUSDC",
+      "token1": "mUSDT",
+      "riskCategory": 0
+    },
+    "0x6d544390eb535d61e196c87d6b9c80dcd8628acd": {
+      "id": "mUSDC-mDAI",
+      "address": "0x6D544390Eb535d61e196c87d6B9c80dCD8628Acd",
+      "token0Address": "0x0165878A594ca255338adfa4d48449f69242Eb8F",
+      "token1Address": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+      "token0": "mUSDC",
+      "token1": "mDAI",
+      "riskCategory": 0
+    },
+    "0xb1ede3f5ac8654124cb5124adf0fd3885cbdd1f7": {
+      "id": "mUSDT-mDAI",
+      "address": "0xB1eDe3F5AC8654124Cb5124aDf0Fd3885CbDD1F7",
+      "token0Address": "0x8A791620dd6260079BF849Dc5567aDC3F2FdC318",
+      "token1Address": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+      "token0": "mUSDT",
+      "token1": "mDAI",
+      "riskCategory": 0
+    },
+    "0xa6d6d7c556ce6ada136ba32dbe530993f128ca44": {
+      "id": "mWETH-mUSDC",
+      "address": "0xA6D6d7c556ce6Ada136ba32Dbe530993f128CA44",
+      "token0Address": "0x0165878A594ca255338adfa4d48449f69242Eb8F",
+      "token1Address": "0x0B306BF915C4d645ff596e518fAf3F9669b97016",
+      "token0": "mUSDC",
+      "token1": "mWETH",
+      "riskCategory": 1
+    }
+  },
+  "pools": [
+    {
+      "id": "mUSDC-mUSDT",
+      "address": "0xd8058efe0198ae9dD7D563e1b4938Dcbc86A1F81",
+      "token0Address": "0x0165878A594ca255338adfa4d48449f69242Eb8F",
+      "token1Address": "0x8A791620dd6260079BF849Dc5567aDC3F2FdC318",
+      "token0": "mUSDC",
+      "token1": "mUSDT",
+      "riskCategory": 0,
+      "reserve0": "1000000000000",
+      "reserve1": "1000000000000",
+      "feeTotalBps": 10
+    },
+    {
+      "id": "mUSDC-mDAI",
+      "address": "0x6D544390Eb535d61e196c87d6B9c80dCD8628Acd",
+      "token0Address": "0x0165878A594ca255338adfa4d48449f69242Eb8F",
+      "token1Address": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+      "token0": "mUSDC",
+      "token1": "mDAI",
+      "riskCategory": 0,
+      "reserve0": "1000000000000",
+      "reserve1": "1000000000000000000000000",
+      "feeTotalBps": 30
+    },
+    {
+      "id": "mUSDT-mDAI",
+      "address": "0xB1eDe3F5AC8654124Cb5124aDf0Fd3885CbDD1F7",
+      "token0Address": "0x8A791620dd6260079BF849Dc5567aDC3F2FdC318",
+      "token1Address": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+      "token0": "mUSDT",
+      "token1": "mDAI",
+      "riskCategory": 0,
+      "reserve0": "0",
+      "reserve1": "0",
+      "feeTotalBps": 30
+    },
+    {
+      "id": "mWETH-mUSDC",
+      "address": "0xA6D6d7c556ce6Ada136ba32Dbe530993f128CA44",
+      "token0Address": "0x0165878A594ca255338adfa4d48449f69242Eb8F",
+      "token1Address": "0x0B306BF915C4d645ff596e518fAf3F9669b97016",
+      "token0": "mUSDC",
+      "token1": "mWETH",
+      "riskCategory": 1,
+      "reserve0": "0",
+      "reserve1": "0",
+      "feeTotalBps": 30
+    }
+  ],
+  "metrics": {
+    "poolCreated": 3,
+    "swaps": 0,
+    "liquidityAdded": 2,
+    "liquidityRemoved": 0,
+    "treasuryDeposits": 0
+  },
+  "swaps": [],
+  "liquidityEvents": [
+    {
+      "dedupeKey": "0x9d8888065171ffe49834919d8046b6d7abaea36d56d04430f4608da196c9731e:4",
+      "kind": "added",
+      "txHash": "0x9d8888065171ffe49834919d8046b6d7abaea36d56d04430f4608da196c9731e",
+      "pool": "0xd8058efe0198ae9dd7d563e1b4938dcbc86a1f81",
+      "args": {
+        "provider": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+        "amount0": "1000000000000",
+        "amount1": "1000000000000",
+        "liquidity": "999999999000"
+      },
+      "blockNumber": "25"
+    },
+    {
+      "dedupeKey": "0x5c53578cfbbd998a9b99f5e1d81a34dc900463ff1b4b1b868fb759392b01d93c:4",
+      "kind": "added",
+      "txHash": "0x5c53578cfbbd998a9b99f5e1d81a34dc900463ff1b4b1b868fb759392b01d93c",
+      "pool": "0x6d544390eb535d61e196c87d6b9c80dcd8628acd",
+      "args": {
+        "provider": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+        "amount0": "1000000000000",
+        "amount1": "1000000000000000000000000",
+        "liquidity": "999999999999999000"
+      },
+      "blockNumber": "32"
+    }
+  ],
+  "treasuryEvents": []
+}

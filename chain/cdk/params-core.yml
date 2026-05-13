@@ -1,0 +1,22 @@
+# ReserveX CDK devnet core (sin Blockscout).
+# Úsalo cuando Blockscout sature Docker local:
+#   RESERVEX_CDK_WITH_EXPLORER=0 make chain-up
+
+deployment_stages:
+  deploy_op_succinct: false
+
+args:
+  sequencer_type: op-reth
+  consensus_contract_type: ecdsa-multisig
+  use_agg_sender_validator: true
+  agg_sender_validator_total_number: 1
+  agg_sender_multisig_threshold: 1
+  l1_seconds_per_slot: 2
+  additional_services:
+    - status_checker
+
+optimism_package:
+  chains:
+    "001":
+      proposer_params:
+        enabled: false

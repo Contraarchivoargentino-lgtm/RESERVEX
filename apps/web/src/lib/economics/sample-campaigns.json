@@ -1,0 +1,29 @@
+[
+  {
+    "id": "camp-demo-1",
+    "campaignBudget": "5000000000000000000000",
+    "startBlock": "1000",
+    "endBlock": "200000",
+    "targetPool": "0x0000000000000000000000000000000000000001",
+    "targetTVL": "10000000000000000000000",
+    "targetVolume": "5000000000000000000000",
+    "maxReward": "100000000000000000000",
+    "rewardToken": "mUSDC",
+    "status": "draft",
+    "sponsorAddress": "0x0000000000000000000000000000000000000002",
+    "sponsorFunded": false
+  },
+  {
+    "id": "camp-demo-2",
+    "campaignBudget": "200000000000000000000",
+    "startBlock": "5000",
+    "endBlock": "15000",
+    "targetPool": "0x0000000000000000000000000000000000000003",
+    "targetTVL": "1000000000000000",
+    "targetVolume": "50000000000000",
+    "maxReward": "50000000000000",
+    "rewardToken": "mUSDT",
+    "status": "active",
+    "sponsorFunded": true
+  }
+]

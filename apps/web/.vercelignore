@@ -1,0 +1,7 @@
+# No subir basura local al árbol que procesa Vercel (el deploy usa Git; esto es capa extra)
+.next
+out
+coverage
+.turbo
+*.log
+.vercel

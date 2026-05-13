@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "_comment": "Genesis mock NO producción. Placeholder para futuro devnet/testnet.",
+  "chainName": "ReserveX Devnet (mock)",
+  "chainId": "0xAD4FF",
+  "timestamp": "1970-01-01T00:00:00Z",
+  "initialAlloc": [
+    {
+      "address": "0x0000000000000000000000000000000000000000",
+      "balanceWei": "0",
+      "label": "burnt_sink_placeholder"
+    },
+    {
+      "address": "0x000000000000000000000000000000000000dEaD",
+      "balanceWei": "1",
+      "label": "locked_min_liquidity_placeholder"
+    }
+  ],
+  "parameters": {
+    "blockGasLimit": "30000000",
+    "eip1559": true
+  },
+  "rollup": {
+    "mode": "mock",
+    "candidateStacks": ["op_stack", "polygon_cdk", "avalanche_subnet"]
+  }
+}
